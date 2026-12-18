@@ -104,6 +104,7 @@ tests/rules/        Firestore and Storage rules tests
 - Use the tokens in `design/tokens.css`. Never hardcode a color, font, radius, shadow, easing, or duration.
 - Reuse or extend `src/components/ui/` before creating a component.
 - Open `design/preview.html` to see how components should look.
+- Every new shared component gets a section in the component gallery at `/dev/ui` (`src/app/dev/ui/page.tsx`), showing every state. The page is development-only and returns 404 in production.
 - Complete the checklist at the end of `DESIGN.md` before calling a UI ticket done.
 - If a ticket conflicts with `DESIGN.md`, or needs a pattern it lacks, ask instead of inventing one.
 
