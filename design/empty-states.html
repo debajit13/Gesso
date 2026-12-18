@@ -13,7 +13,7 @@
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--gs-surface); color: var(--gs-on-surface); font: 400 var(--gs-text-body-lg)/1.6 var(--gs-font-body); overflow-x: clip; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
-.page { max-width: var(--gs-page-max); margin-inline: auto; padding-inline: var(--gs-page-gutter); padding-block: clamp(24px, 5vw, 56px) var(--gs-space-section); display: grid; gap: 28px; }
+.page { max-width: var(--gs-page-max); margin-inline: auto; padding-inline: var(--gs-page-gutter); padding-block: var(--gs-space-hero) var(--gs-space-section); display: grid; gap: 28px; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .eyebrow { font: 700 var(--gs-text-eyebrow)/1.4 var(--gs-font-body); letter-spacing: 0.14em; text-transform: uppercase; }
 .display { font-family: var(--gs-font-display); font-weight: 200; letter-spacing: -0.05em; line-height: 0.88; text-wrap: balance; }
@@ -22,7 +22,7 @@ h1 { font-size: var(--gs-text-page); }
 h1 b { color: var(--gs-primary); }
 .grid { display: grid; gap: var(--gs-gap-grid); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding-inline: 22px; border-radius: 24px; background: var(--gs-surface-container-highest); color: var(--gs-on-surface); font: 800 var(--gs-text-body-lg)/1 var(--gs-font-display); transition: scale var(--gs-duration-spatial-fast) var(--gs-ease-spatial-fast), background-color var(--gs-duration-effects) var(--gs-ease-effects); }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding-inline: 22px; border-radius: var(--gs-radius-full); background: var(--gs-surface-container-highest); color: var(--gs-on-surface); font: 800 var(--gs-text-body-lg)/1 var(--gs-font-display); transition: scale var(--gs-duration-spatial-fast) var(--gs-ease-spatial-fast), background-color var(--gs-duration-effects) var(--gs-ease-effects); }
 .btn:hover { scale: 1.03; }
 .btn:active { scale: 0.97; }
 .btn.primary { background: var(--gs-primary); color: var(--gs-on-primary); }
