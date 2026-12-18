@@ -57,14 +57,24 @@ describe("usernameSchema", () => {
   });
 });
 
+// Top-level URL segments under a directory. Route groups like (marketing)
+// add no segment, so their children count as top-level. Private folders,
+// slots, intercepting routes and dynamic segments like [username] are not
+// fixed names a username could collide with.
+function topLevelSegments(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => {
+      const name = entry.name;
+      if (/^[_@[]/.test(name) || name.startsWith("(.")) return [];
+      if (name.startsWith("(")) return topLevelSegments(join(dir, name));
+      return [name];
+    });
+}
+
 describe("reserved usernames", () => {
   it("cover every top-level folder in src/app", () => {
-    const appDir = join(process.cwd(), "src", "app");
-    const routes = readdirSync(appDir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      // Private folders, route groups and slots are not URL segments.
-      .filter((name) => !/^[_(@]/.test(name));
+    const routes = topLevelSegments(join(process.cwd(), "src", "app"));
     const missing = routes.filter(
       (name) => !(RESERVED_USERNAMES as readonly string[]).includes(name),
     );
