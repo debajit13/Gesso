@@ -121,8 +121,12 @@ tests/rules/        Firestore and Storage rules tests
 - `pnpm start`: serve the production build
 - `pnpm lint`: ESLint
 - `pnpm typecheck`: generate Next route types, then `tsc --noEmit`
+- `pnpm test`: run Vitest once and exit
+- `pnpm test:watch`: run Vitest in watch mode
 
-Emulator and test commands are added when they exist.
+Put tests next to the code they cover, named `*.test.ts` or `*.test.tsx`. Tests can import with the `@/` alias.
+
+Emulator commands are added when they exist.
 
 ## Roadmap
 
