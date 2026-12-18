@@ -45,10 +45,17 @@ tests/rules/        Firestore and Storage rules tests
 ## Architecture rules
 
 - Render profiles and artwork pages on the server, with metadata and Open Graph images. Search results and link previews are core to the product.
-- Use the client SDK only where realtime or direct upload needs it: chat, notifications, image upload.
+- Use the client SDK only where realtime or direct upload needs it: chat and image upload.
 - `admin.ts` imports `server-only`. The Admin SDK bypasses security rules, so every server path using it must verify the session and check authorization itself.
 - Keep Firestore access inside each feature's data module; components never build queries.
-- Validate external input with a schema at the server boundary.
+- Validate external input with a Zod schema at the server boundary.
+
+### Who writes data
+
+- Every change to data goes through a Next.js server action that checks the session, validates input with Zod, and writes with the Admin SDK.
+- Two exceptions, both from the browser: original images upload straight to Storage, and chat messages are written straight to Firestore, along with the user's own last read time.
+- Firestore rules deny all browser access except what chat and upload progress need. Public pages read on the server.
+- Cloud Functions only do background work, such as resizing images, updating conversation previews and cleaning up deleted accounts. They must be safe to run twice for the same event, because events can be delivered more than once.
 
 ## Data model
 
@@ -57,10 +64,12 @@ tests/rules/        Firestore and Storage rules tests
 | `users/{uid}` | Public profile only |
 | `users/{uid}/private/{doc}` | Email, settings; owner only |
 | `usernames/{username}` | Maps to uid; claimed in a transaction to guarantee uniqueness |
-| `artworks/{artworkId}` | Artist uid, details, image paths, counters |
+| `artworks/{artworkId}` | Artist uid, details, image paths, counters, `status`: `draft`, `published` or `removed`. Only `published` artworks appear publicly |
+| `artworks/{artworkId}/images/{imageId}` | One document per processed image; readable by the artist |
 | `artworks/{artworkId}/comments/{commentId}` | |
 | `artworks/{artworkId}/likes/{uid}` | Doc id is the uid, so one like per user |
 | `users/{uid}/saves/{artworkId}` | Owner only |
+| `users/{uid}/cv/{entryId}` | CV entries: exhibitions, awards, education, residencies |
 | `follows/{followerUid_followedUid}` | Deterministic id prevents duplicates |
 | `conversations/{conversationId}` | Participant uids, last message preview |
 | `conversations/{conversationId}/messages/{messageId}` | Text or an artwork reference |
@@ -68,7 +77,7 @@ tests/rules/        Firestore and Storage rules tests
 | `reports/{reportId}` | Created by users, read by admins |
 
 - Firestore rules cannot hide individual fields. Never put private data in a publicly readable document.
-- Only Cloud Functions write counters, and handlers must be idempotent because events can be delivered more than once.
+- A counter changes in the same Firestore transaction as the document it counts, inside a server action.
 - Paginate every list with cursors. Never read an unbounded collection.
 - Commit composite indexes in `firestore.indexes.json`.
 
