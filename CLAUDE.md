@@ -1,0 +1,118 @@
+# Gesso
+
+A professional network for painters: a profile that works as a painter's CV, where a painting can start a conversation. Named after the primer applied to a canvas before painting.
+
+**Status:** planning. Nothing is scaffolded yet. Update this line and the Commands section as phases land.
+
+## Product
+
+Working assumptions, not yet confirmed by the owner:
+- Primary user: emerging painters who want commissions.
+- Art lovers and buyers can join with a simpler profile.
+
+### First version
+- Google and email sign-up, short onboarding
+- Public profile at `/[username]`, viewable without login: bio, mediums, styles, exhibitions, awards, education, availability (commissions, collaboration, teaching)
+- Painting upload: multiple images, title, medium, size, year, story
+- Feed of followed artists; explore page filtered by medium and style
+- Follow, like, comment, save
+- One-to-one chat, with paintings shared as rich cards
+- Report, block, basic admin moderation
+
+### Out of scope until asked for
+Payments, sales, shipping, events, gallery accounts, paid plans, group chat, critique mode, commission workflow.
+
+## Stack
+
+- Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4
+- Firebase Auth, Firestore, Storage, Cloud Functions
+- Vitest, plus `@firebase/rules-unit-testing` for security rules
+- pnpm only; do not add npm or yarn lockfiles
+
+`package.json` is the source of truth for exact versions. Next.js 16 differs from older releases, so check the current docs before relying on remembered APIs.
+
+## Planned layout
+
+```
+src/app/            routes, layouts, server actions
+src/components/ui/  generic UI primitives
+src/features/       one folder per domain: profiles, artworks, social, chat, moderation
+src/lib/firebase/   client.ts (browser SDK), admin.ts (server only)
+functions/          Cloud Functions, a separate package
+tests/rules/        Firestore and Storage rules tests
+```
+
+## Architecture rules
+
+- Render profiles and artwork pages on the server, with metadata and Open Graph images. Search results and link previews are core to the product.
+- Use the client SDK only where realtime or direct upload needs it: chat, notifications, image upload.
+- `admin.ts` imports `server-only`. The Admin SDK bypasses security rules, so every server path using it must verify the session and check authorization itself.
+- Keep Firestore access inside each feature's data module; components never build queries.
+- Validate external input with a schema at the server boundary.
+
+## Data model
+
+| Path | Notes |
+|---|---|
+| `users/{uid}` | Public profile only |
+| `users/{uid}/private/{doc}` | Email, settings; owner only |
+| `usernames/{username}` | Maps to uid; claimed in a transaction to guarantee uniqueness |
+| `artworks/{artworkId}` | Artist uid, details, image paths, counters |
+| `artworks/{artworkId}/comments/{commentId}` | |
+| `artworks/{artworkId}/likes/{uid}` | Doc id is the uid, so one like per user |
+| `users/{uid}/saves/{artworkId}` | Owner only |
+| `follows/{followerUid_followedUid}` | Deterministic id prevents duplicates |
+| `conversations/{conversationId}` | Participant uids, last message preview |
+| `conversations/{conversationId}/messages/{messageId}` | Text or an artwork reference |
+| `users/{uid}/blocks/{blockedUid}` | Owner only |
+| `reports/{reportId}` | Created by users, read by admins |
+
+- Firestore rules cannot hide individual fields. Never put private data in a publicly readable document.
+- Only Cloud Functions write counters, and handlers must be idempotent because events can be delivered more than once.
+- Paginate every list with cursors. Never read an unbounded collection.
+- Commit composite indexes in `firestore.indexes.json`.
+
+## Security
+
+- Rules deny by default. Every rules change ships with tests for both allowed and denied access.
+- Only participants can read a conversation. Blocking must stop new messages in the rules, not just in the UI.
+- Admin status comes from a custom claim, never from a user-editable document.
+- Uploads: enforce owner path, image content type, and maximum size in Storage rules.
+- Never commit service account keys or `.env*` files, except `.env.example` with empty values.
+- The Firebase web config is public by design. Admin credentials are not.
+
+## Images
+
+- Originals are private to the artist. Other people only get resized versions.
+- Strip EXIF metadata from public versions; it can reveal an artist's home location.
+- Store width and height with each image to prevent layout shift.
+- Never crop a painting in its detail view. Thumbnails may crop.
+
+## Design
+
+- The paintings are the interface: neutral surfaces, restrained UI color, no filters or overlays that change how a painting's colors look.
+- Design for mobile first and meet WCAG AA. Ask artists for alt text on upload.
+
+## Local development
+
+- Develop against the Firebase Emulator Suite with a `demo-` project id, so nothing can reach live services.
+- Needs Node 22+, pnpm, and a JDK version supported by the installed `firebase-tools`.
+- Install `firebase-tools` as a dev dependency and run it with `pnpm exec firebase`.
+
+## Commands
+
+None yet. Add dev, emulator, test, lint, typecheck, and build commands when phase 1 creates them.
+
+## Roadmap
+
+- [ ] 1. Project setup, auth, profiles, security rules
+- [ ] 2. Painting upload, artwork pages, explore
+- [ ] 3. Follow, feed, likes, comments
+- [ ] 4. Realtime chat with painting sharing
+- [ ] 5. Moderation, polish, deployment
+
+Tests ship with each phase. A phase is done when lint, typecheck, tests, and build pass and its main flow works in a browser against the emulators.
+
+## Workflow
+
+This is a personal project. Any work-specific workflow in global instructions (issue tracker, CI, chat, reviewers) does not apply here.
