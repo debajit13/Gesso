@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesso empty states</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Urbanist:wght@200..900&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--gs-surface); color: var(--gs-on-surface); font: 400 var(--gs-text-body-lg)/1.6 var(--gs-font-body); overflow-x: clip; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+.page { max-width: var(--gs-page-max); margin-inline: auto; padding-inline: var(--gs-page-gutter); padding-block: clamp(24px, 5vw, 56px) var(--gs-space-section); display: grid; gap: 28px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.eyebrow { font: 700 var(--gs-text-eyebrow)/1.4 var(--gs-font-body); letter-spacing: 0.14em; text-transform: uppercase; }
+.display { font-family: var(--gs-font-display); font-weight: 200; letter-spacing: -0.05em; line-height: 0.88; text-wrap: balance; }
+.display b { font-weight: 900; }
+h1 { font-size: var(--gs-text-page); }
+h1 b { color: var(--gs-primary); }
+.grid { display: grid; gap: var(--gs-gap-grid); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding-inline: 22px; border-radius: 24px; background: var(--gs-surface-container-highest); color: var(--gs-on-surface); font: 800 var(--gs-text-body-lg)/1 var(--gs-font-display); transition: scale var(--gs-duration-spatial-fast) var(--gs-ease-spatial-fast), background-color var(--gs-duration-effects) var(--gs-ease-effects); }
+.btn:hover { scale: 1.03; }
+.btn:active { scale: 0.97; }
+.btn.primary { background: var(--gs-primary); color: var(--gs-on-primary); }
+
+.empty { display: grid; justify-items: start; align-content: start; gap: 20px; padding: var(--gs-space-card); background: var(--gs-surface-container); border-radius: var(--gs-radius-card) var(--gs-radius-card) var(--gs-radius-card) var(--gs-radius-joint); }
+.empty .shape { width: 96px; height: 96px; background: var(--gs-primary-container); }
+.empty .shape.cookie { clip-path: var(--gs-shape-cookie); }
+.empty .shape.clover { clip-path: var(--gs-shape-clover); background: var(--gs-tertiary-container); }
+.empty .shape.sunny { clip-path: var(--gs-shape-sunny); background: var(--gs-secondary-container); }
+.empty h2 { font: 300 var(--gs-text-feature)/1.15 var(--gs-font-display); letter-spacing: -0.02em; min-width: 0; }
+.empty h2 b { display: block; font-weight: 800; }
+.empty p { color: var(--gs-on-surface-variant); max-width: 32ch; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="eyebrow">Empty states</p>
+    <button class="btn" id="theme" type="button" aria-pressed="false">Switch to dark theme</button>
+  </header>
+  <h1 class="display">Nothing here <b>yet</b></h1>
+
+  <div class="grid">
+    <section class="empty" aria-labelledby="e1">
+      <div class="shape cookie" aria-hidden="true"></div>
+      <h2 id="e1" >No <b>paintings</b></h2>
+      <p>Your studio wall is bare. Add a painting to start your profile.</p>
+      <button class="btn primary" type="button">Upload painting</button>
+    </section>
+
+    <section class="empty" aria-labelledby="e2">
+      <div class="shape clover" aria-hidden="true"></div>
+      <h2 id="e2" >Quiet <b>feed</b></h2>
+      <p>Follow a few painters and their new work will show up here.</p>
+      <button class="btn primary" type="button">Explore painters</button>
+    </section>
+
+    <section class="empty" aria-labelledby="e3">
+      <div class="shape sunny" aria-hidden="true"></div>
+      <h2 id="e3" >No <b>messages</b></h2>
+      <p>Say hello to a painter whose work you love.</p>
+      <button class="btn primary" type="button">Start a chat</button>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("theme");
+  function set(dark) {
+    root.classList.toggle("dark", dark);
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.textContent = dark ? "Switch to light theme" : "Switch to dark theme";
+  }
+  btn.addEventListener("click", function () { set(!root.classList.contains("dark")); });
+})();
+</script>
+</body>
+</html>
