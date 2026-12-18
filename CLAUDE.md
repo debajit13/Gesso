@@ -2,7 +2,7 @@
 
 A professional network for painters: a profile that works as a painter's CV, where a painting can start a conversation. Named after the primer applied to a canvas before painting.
 
-**Status:** planning. Nothing is scaffolded yet. Update this line and the Commands section as phases land.
+**Status:** scaffolded. An empty Next.js app with a placeholder home page; no features yet. Update this line and the Commands section as phases land.
 
 ## Product
 
@@ -115,7 +115,14 @@ tests/rules/        Firestore and Storage rules tests
 
 ## Commands
 
-None yet. Add dev, emulator, test, lint, typecheck, and build commands when phase 1 creates them.
+- `pnpm install`: install dependencies
+- `pnpm dev`: start the dev server
+- `pnpm build`: production build
+- `pnpm start`: serve the production build
+- `pnpm lint`: ESLint
+- `pnpm typecheck`: generate Next route types, then `tsc --noEmit`
+
+Emulator and test commands are added when they exist.
 
 ## Roadmap
 
