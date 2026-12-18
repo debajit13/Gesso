@@ -1,1 +1,20 @@
 @import "tailwindcss";
+@import "../../design/tokens.css";
+@import "@fontsource-variable/material-symbols-rounded";
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  background: var(--gs-surface);
+  color: var(--gs-on-surface);
+  font: 400 var(--gs-text-body-lg) / 1.6 var(--gs-font-body);
+}
+
+.icon {
+  font-family: "Material Symbols Rounded Variable";
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1;
+  font-feature-settings: "liga";
+  display: inline-block;
+  white-space: nowrap;
+}
