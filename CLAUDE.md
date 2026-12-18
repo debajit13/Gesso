@@ -90,8 +90,13 @@ tests/rules/        Firestore and Storage rules tests
 
 ## Design
 
-- The paintings are the interface: neutral surfaces, restrained UI color, no filters or overlays that change how a painting's colors look.
-- Design for mobile first and meet WCAG AA. Ask artists for alt text on upload.
+**Read `DESIGN.md` before any ticket that touches UI, and follow it.** It is the only design source for this project.
+
+- Use the tokens in `design/tokens.css`. Never hardcode a color, font, radius, shadow, easing, or duration.
+- Reuse or extend `src/components/ui/` before creating a component.
+- Open `design/preview.html` to see how components should look.
+- Complete the checklist at the end of `DESIGN.md` before calling a UI ticket done.
+- If a ticket conflicts with `DESIGN.md`, or needs a pattern it lacks, ask instead of inventing one.
 
 ## Local development
 
